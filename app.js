@@ -106,7 +106,7 @@ document.addEventListener('DOMContentLoaded', () => {
   /* --------------------------------------------------------
      Active section highlighting in nav
      -------------------------------------------------------- */
-  const sections = ['hero', 'profile', 'skills', 'projects', 'contact']
+  const sections = ['hero', 'profile', 'skills', 'projects', 'experience', 'education', 'contact']
     .map((id) => document.getElementById(id))
     .filter(Boolean);
 
