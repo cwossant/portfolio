@@ -28,8 +28,6 @@ themeToggle.addEventListener('click', () => {
 
 const navToggle = document.querySelector('#navToggle');
 const primaryNav = document.querySelector('#primaryNav');
-const navLinks = [...primaryNav.querySelectorAll('a')];
-const sections = navLinks.map((link) => document.querySelector(link.hash));
 root.classList.add('has-js');
 
 function setMenu(open) {
@@ -40,56 +38,11 @@ function setMenu(open) {
 
 navToggle.addEventListener('click', () => setMenu(navToggle.getAttribute('aria-expanded') === 'false'));
 
-primaryNav.addEventListener('click', (event) => {
-  const link = event.target.closest('a');
-  if (!link || navToggle.getAttribute('aria-expanded') !== 'true') return;
-
-  const section = document.querySelector(link.hash);
-  section.focus({ preventScroll: true });
-  setMenu(false);
-});
-
 document.addEventListener('keydown', (event) => {
   if (event.key !== 'Escape' || navToggle.getAttribute('aria-expanded') !== 'true') return;
 
   setMenu(false);
   navToggle.focus();
-});
-
-const backToTop = document.querySelector('#backToTop');
-const topbar = document.querySelector('.topbar');
-let scrollUpdatePending = false;
-
-function updateScrollState() {
-  scrollUpdatePending = false;
-  backToTop.classList.toggle('is-visible', window.scrollY > 650);
-
-  const readingLine = topbar.offsetHeight + window.innerHeight * 0.22;
-  const activeSection = sections.findLast((section) => section.getBoundingClientRect().top <= readingLine);
-
-  for (const link of navLinks) {
-    if (link.hash === `#${activeSection?.id}`) {
-      link.setAttribute('aria-current', 'location');
-    } else {
-      link.removeAttribute('aria-current');
-    }
-  }
-}
-
-function scheduleScrollUpdate() {
-  if (scrollUpdatePending) return;
-
-  scrollUpdatePending = true;
-  window.requestAnimationFrame(updateScrollState);
-}
-
-window.addEventListener('scroll', scheduleScrollUpdate, { passive: true });
-window.addEventListener('resize', scheduleScrollUpdate);
-updateScrollState();
-
-backToTop.addEventListener('click', () => {
-  topbar.querySelector('.brand').focus({ preventScroll: true });
-  window.scrollTo({ top: 0 });
 });
 
 const emailButton = document.querySelector('[data-copy-email]');
@@ -116,3 +69,14 @@ emailButton.addEventListener('click', async () => {
 });
 
 document.querySelector('#year').textContent = new Date().getFullYear();
+
+const controls = document.querySelector('.book-controls');
+controls.hidden = false;
+createPortfolioBook({
+  main: document.querySelector('main'),
+  previous: document.querySelector('#previousPage'),
+  next: document.querySelector('#nextPage'),
+  locationLabel: document.querySelector('#bookLocation'),
+  nav: primaryNav,
+  closeMenu: () => setMenu(false),
+});

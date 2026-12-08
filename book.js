@@ -1,0 +1,295 @@
+function createPortfolioBook({ main, previous, next, locationLabel, nav, closeMenu }) {
+  const root = document.documentElement;
+  const navLinks = [...nav.querySelectorAll('a')];
+  const hero = main.querySelector('#hero');
+  const heroCopy = hero.querySelector('.hero-copy');
+  const heroVisual = hero.querySelector('.hero-visual');
+  const metrics = hero.querySelector('.hero-metrics');
+  const introduction = { id: 'top', title: 'Introduction' };
+
+  const chapters = navLinks.map((link) => {
+    const section = main.querySelector(link.hash);
+    const heading = section.querySelector('.section-heading');
+    const content = heading.nextElementSibling;
+    const items = section.id === 'profile'
+      ? [...content.querySelector('.profile-copy-stack').children, ...content.querySelector('.profile-visual').children]
+      : [...content.children, ...Array.from(section.children).slice(2)];
+
+    return {
+      id: section.id,
+      title: link.textContent.trim(),
+      heading,
+      list: content.tagName === 'OL',
+      items,
+    };
+  });
+
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const singlePage = matchMedia('(max-width: 760px), (max-height: 510px)');
+  let pages = [];
+  let current = 0;
+  let animation = null;
+  let touchStart = null;
+
+  root.classList.add('book-ready');
+  const stage = document.createElement('div');
+  stage.className = 'book-stage';
+  const probe = document.createElement('div');
+  probe.className = 'book-probe';
+  probe.setAttribute('aria-hidden', 'true');
+  probe.inert = true;
+  main.replaceChildren(stage, probe);
+
+  function leaf(side) {
+    const element = document.createElement('div');
+    element.className = `book-leaf book-leaf-${side}`;
+    return element;
+  }
+
+  function createSpread(page, clone = false) {
+    const spread = document.createElement('div');
+    spread.className = 'book-spread';
+    spread.classList.toggle('book-dense', Boolean(page.dense));
+    const left = leaf('left');
+    const right = leaf('right');
+    const use = (element) => clone ? element.cloneNode(true) : element;
+    const onePage = singlePage.matches;
+    spread.append(left);
+    if (!onePage) spread.append(right);
+
+    if (page.chapter === introduction) {
+      left.classList.add('book-cover-leaf');
+      right.classList.add('book-cover-leaf');
+      if (page.start === 0) {
+        left.append(use(heroCopy));
+        if (!onePage) {
+          left.querySelector('.hero-copy').append(use(metrics));
+          right.append(use(heroVisual));
+        }
+      } else {
+        left.append(use(heroVisual), use(metrics));
+      }
+      if (onePage && page.start === 0) left.querySelector('.hero-metrics')?.remove();
+      return spread;
+    }
+
+    const heading = page.chapter.heading.cloneNode(true);
+    if (page.continued) heading.classList.add('book-continuation');
+    left.append(heading);
+    if (!page.items.length) return spread;
+
+    const list = document.createElement(page.chapter.list ? 'ol' : 'div');
+    list.className = `book-content book-content-${page.chapter.id}`;
+    if (page.chapter.list) list.start = page.start + 1;
+    list.append(...page.items.map(use));
+    (onePage ? left : right).append(list);
+    return spread;
+  }
+
+  function fits(page) {
+    const spread = createSpread(page, true);
+    spread.querySelectorAll('[id]').forEach((element) => element.removeAttribute('id'));
+    probe.replaceChildren(spread);
+    return [...spread.children].every((column) => column.scrollHeight <= column.clientHeight + 1);
+  }
+
+  function paginate() {
+    const last = pages[current];
+    const lastHash = last && pageHash(current);
+    stopTurn();
+    pages = [{ chapter: introduction, start: 0, items: [] }];
+    if (singlePage.matches) pages.push({ chapter: introduction, start: 1, items: [] });
+
+    for (const chapter of chapters) {
+      let page = { chapter, start: 0, continued: false, items: [] };
+      if (singlePage.matches && !fits({ ...page, items: chapter.items.slice(0, 1) })) {
+        pages.push({ ...page, start: -1, items: [] });
+        page.continued = true;
+      }
+
+      for (const item of chapter.items) {
+        page.items.push(item);
+        if (page.items.length > 1 && !fits(page)) {
+          page.items.pop();
+          pages.push(page);
+          page = { chapter, start: page.start + page.items.length, continued: true, items: [item] };
+        }
+        if (page.items.length === 1 && !fits(page)) page.dense = true;
+      }
+      pages.push(page);
+    }
+
+    const point = last
+      ? pages.findLastIndex((page) => page.chapter === last.chapter && page.start <= last.start)
+      : findLocation();
+    const firstInChapter = pages.findIndex((page) => page.chapter === last?.chapter);
+    current = point >= 0 ? point : Math.max(firstInChapter, 0);
+    probe.replaceChildren();
+    render();
+    if (lastHash === window.location.hash && lastHash !== pageHash(current)) {
+      history.replaceState(null, '', pageHash(current));
+    }
+  }
+
+  function pageHash(index) {
+    const { chapter } = pages[index];
+    const first = pages.findIndex((page) => page.chapter === chapter);
+    return `#${chapter.id}${first === index ? '' : `/${index - first + 1}`}`;
+  }
+
+  function findLocation(hash = window.location.hash) {
+    if (!hash || hash === '#main' || hash === '#hero') return 0;
+
+    const [id, pageNumber] = hash.slice(1).split('/');
+    const matching = pages.flatMap((page, index) => (
+      page.chapter.id === id ||
+      page.items.some((item) => item.id === id || [...item.querySelectorAll('[id]')].some((node) => node.id === id))
+    ) ? [index] : []);
+
+    return matching[(Number(pageNumber) || 1) - 1] ?? matching[0] ?? -1;
+  }
+
+  function render() {
+    const page = pages[current];
+    stage.replaceChildren(createSpread(page));
+    previous.setAttribute('aria-disabled', String(current === 0));
+    next.setAttribute('aria-disabled', String(current === pages.length - 1));
+    locationLabel.textContent = `${page.chapter.title} · ${current + 1} / ${pages.length}`;
+
+    for (const link of navLinks) {
+      if (link.hash === `#${page.chapter.id}`) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
+    }
+  }
+
+  function stopTurn() {
+    animation?.cancel();
+    animation = null;
+    stage.querySelector('.book-turn')?.remove();
+  }
+
+  function animateTurn(outgoing, forward) {
+    const incoming = stage.querySelector('.book-spread');
+    const layer = document.createElement('div');
+    layer.className = `book-turn ${forward ? 'book-turn-forward' : 'book-turn-backward'}`;
+    layer.inert = true;
+    layer.setAttribute('aria-hidden', 'true');
+    const sheet = document.createElement('div');
+    sheet.className = 'book-turn-sheet';
+
+    const onePage = singlePage.matches;
+    const turning = onePage || !forward ? 'left' : 'right';
+    const other = turning === 'left' ? 'right' : 'left';
+
+    function face(spread, side, className) {
+      const copy = spread.querySelector(`.book-leaf-${side}`).cloneNode(true);
+      copy.classList.add(className);
+      if (spread.classList.contains('book-dense')) copy.classList.add('book-dense');
+      copy.querySelectorAll('[id]').forEach((element) => element.removeAttribute('id'));
+      return copy;
+    }
+
+    if (onePage) {
+      if (!forward) layer.append(face(outgoing, 'left', 'book-turn-still'));
+      sheet.append(face(forward ? outgoing : incoming, 'left', 'book-turn-front'));
+    } else {
+      layer.append(face(outgoing, other, 'book-turn-still'));
+      sheet.append(face(outgoing, turning, 'book-turn-front'), face(incoming, other, 'book-turn-back'));
+    }
+
+    layer.append(sheet);
+    stage.append(layer);
+
+    const rotation = onePage
+      ? forward ? ['0deg', '-94deg'] : ['-94deg', '0deg']
+      : ['0deg', forward ? '-180deg' : '180deg'];
+    const turn = sheet.animate(rotation.map((value) => ({ transform: `rotateY(${value})` })), {
+      duration: onePage ? 460 : 760,
+      easing: 'cubic-bezier(.35,.06,.3,1)',
+      fill: 'forwards',
+    });
+    animation = turn;
+    turn.onfinish = () => {
+      layer.remove();
+      if (animation === turn) animation = null;
+    };
+  }
+
+  function go(index, { hash = pageHash(index), updateHistory = true, focus = false } = {}) {
+    const old = current;
+    stopTurn();
+    current = index;
+    if (old !== current) {
+      const outgoing = reducedMotion.matches ? null : stage.firstElementChild.cloneNode(true);
+      render();
+      if (outgoing) animateTurn(outgoing, current > old);
+    }
+    if (updateHistory && hash !== window.location.hash) history.pushState(null, '', hash);
+    if (focus) {
+      const heading = stage.querySelector('h1, h2') ?? stage.firstElementChild;
+      heading.tabIndex = -1;
+      heading.focus({ preventScroll: true });
+    }
+  }
+
+  function turn(direction) {
+    const index = current + direction;
+    if (index >= 0 && index < pages.length) go(index);
+  }
+
+  previous.addEventListener('click', () => turn(-1));
+  next.addEventListener('click', () => turn(1));
+
+  document.addEventListener('click', (event) => {
+    const link = event.target.closest('a[href^="#"]');
+    if (!link || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+
+    if (link.hash === '#main') {
+      event.preventDefault();
+      main.focus({ preventScroll: true });
+      return;
+    }
+
+    const index = findLocation(link.hash);
+    if (index < 0) return;
+
+    event.preventDefault();
+    closeMenu();
+    go(index, { hash: link.hash, focus: true });
+  });
+
+  document.addEventListener('keydown', (event) => {
+    if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey ||
+        event.target.closest?.('input, textarea, select, [contenteditable="true"]')) return;
+
+    if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+      event.preventDefault();
+      turn(event.key === 'ArrowLeft' ? -1 : 1);
+    }
+  });
+
+  stage.addEventListener('pointerdown', (event) => {
+    if (event.pointerType !== 'touch' || !event.isPrimary || event.target.closest('a, button')) return;
+    touchStart = { id: event.pointerId, x: event.clientX, y: event.clientY };
+  });
+  stage.addEventListener('pointercancel', () => { touchStart = null; });
+  stage.addEventListener('pointerup', (event) => {
+    if (touchStart?.id !== event.pointerId) return;
+
+    const x = event.clientX - touchStart.x;
+    const y = event.clientY - touchStart.y;
+    touchStart = null;
+    if (Math.abs(x) > 48 && Math.abs(x) > Math.abs(y) * 1.4) turn(x < 0 ? 1 : -1);
+  });
+
+  function restoreLocation() {
+    const index = findLocation();
+    if (index >= 0 && index !== current) go(index, { hash: window.location.hash, updateHistory: false });
+  }
+
+  window.addEventListener('popstate', restoreLocation);
+  window.addEventListener('hashchange', restoreLocation);
+  paginate();
+  document.fonts?.ready.then(paginate);
+  new ResizeObserver(paginate).observe(main);
+}

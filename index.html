@@ -24,6 +24,7 @@
       rel="stylesheet"
     />
     <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="book.css" />
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
@@ -152,7 +153,7 @@
               <div class="showcase-copy">
                 <p>
                   This very site — a personal portfolio built to present projects, stack, and
-                  contact details in a single-page format inspired by an aged book spread and printed editorial layouts.
+                  contact details in a paged format inspired by an aged book spread and printed editorial layouts.
                 </p>
                 <div class="showcase-tags" aria-label="Tech stack">
                   <span>HTML</span>
@@ -800,15 +801,15 @@
           </footer>
         </section>
       </main>
+
+      <nav class="book-controls" aria-label="Book pages" hidden>
+        <button class="book-button" type="button" id="previousPage"><span aria-hidden="true">←</span> Previous</button>
+        <p id="bookLocation" role="status"></p>
+        <button class="book-button" type="button" id="nextPage">Next <span aria-hidden="true">→</span></button>
+      </nav>
     </div>
 
-    <!-- Back to top -->
-    <button class="back-to-top" id="backToTop" type="button" aria-label="Back to top">
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M12 5.5 6 11.5M12 5.5 18 11.5M12 5.5V19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg>
-    </button>
-
+    <script src="book.js"></script>
     <script src="app.js"></script>
   </body>
 </html>
