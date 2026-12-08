@@ -240,17 +240,32 @@
 .book-content-projects .showcase-copy-cta { display: grid; }
 .book-content-projects .showcase-copy-cta .button { min-height: 2.25rem; }
 
-.book-content-experience, .book-content-education { gap: .58rem; }
-.book-content-experience .timeline-card, .book-content-education .education-card { padding: .53rem .68rem; }
-.book-content-experience .timeline-head { gap: .2rem .7rem; }
-.book-content-experience .timeline-role, .book-content-education .education-school { font-size: 1.18rem; }
-.book-content-experience .timeline-card p { margin-block: .28rem; font-size: .88rem; line-height: 1.45; }
-.book-content-experience .timeline-link { margin-top: .25rem; }
-.book-content-education .education-card { gap: .24rem; }
+.book-content-experience { gap: .4rem; }
+.book-content-experience .timeline-card { padding: .39rem .6rem; line-height: 1.32; }
+.book-content-experience .timeline-head { gap: .1rem .55rem; }
+.book-content-experience .timeline-role { font-size: 1.05rem; }
+.book-content-experience .timeline-org, .book-content-experience .timeline-meta { font-size: .74rem; }
+.book-content-experience .timeline-date { font-size: .68rem; }
+.book-content-experience .timeline-card p { margin-block: .2rem; font-size: .83rem; line-height: 1.39; }
+.book-content-experience .timeline-tags { gap: .25rem; }
+.book-content-experience .timeline-tags span { padding: .1rem .32rem; font-size: .64rem; }
+.book-content-experience .timeline-link { margin-top: .15rem; font-size: .77rem; }
+.book-content-education { gap: .58rem; }
+.book-content-education .education-card { padding: .53rem .68rem; gap: .24rem; }
+.book-content-education .education-school { font-size: 1.18rem; }
 .book-content-education .education-degree { font-size: .92rem; }
 .book-content-education .education-note { font-size: .86rem; line-height: 1.45; }
 
 @media (min-width: 761px) and (min-height: 511px) {
+  .book-leaf-left:not(.book-cover-leaf) {
+    display: flex;
+    flex-direction: column;
+    justify-content: safe center;
+  }
+  .book-leaf-left:not(.book-cover-leaf) > * { flex: none; }
+  .book-leaf-left:has(> .section-heading + .book-content) { justify-content: safe end; }
+  .book-leaf-left > .section-heading:only-child { margin-bottom: 0; }
+
   :is(.book-leaf-projects, .book-leaf-profile, .book-leaf-experience, .book-leaf-education) {
     padding-block: clamp(.95rem, 2.8cqh, 1.75rem);
     padding-inline: clamp(1.15rem, 3vw, 2.5rem);
@@ -313,8 +328,11 @@
 .book-leaf-projects .section-heading h2 { text-wrap: balance; }
 
 @media (min-width: 761px) and (min-height: 511px) {
-  .book-leaf-projects .section-heading h2 { font-size: clamp(2.45rem, 4.35vw, 4.15rem); }
+  .book-leaf-projects .section-heading h2, .book-leaf-experience .section-heading:not(.book-continuation) h2 {
+    font-size: clamp(2.45rem, 4.35vw, 4.15rem);
+  }
   .book-content-projects .showcase-copy p { font-size: .875rem; }
+  .book-leaf-experience { padding-inline: clamp(1.15rem, 2.1vw, 1.65rem); }
 
   .book-content-profile { gap: .52rem; }
   .book-content-profile .profile-card, .book-content-profile .profile-visual-notes { padding: .5rem .7rem; }

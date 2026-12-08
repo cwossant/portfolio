@@ -109,7 +109,9 @@ function createPortfolioBook({ main, previous, next, locationLabel, nav, closeMe
   function arrange(page) {
     if (singlePage.matches || !twoLeafChapters.has(page.chapter.id)) return fits(page);
 
-    const preferred = Math.floor(page.items.length / 2);
+    // Leave more space around the Projects heading when the right page can take an extra entry.
+    const rightPageExtra = page.chapter.id === 'projects' ? 1 : 0;
+    const preferred = Math.floor((page.items.length - rightPageExtra) / 2);
     const splits = Array.from({ length: page.items.length + 1 }, (_, index) => index);
     splits.sort((a, b) => Math.abs(a - preferred) - Math.abs(b - preferred));
 
