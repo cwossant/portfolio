@@ -361,5 +361,15 @@ function createPortfolioBook({ main, previous, next, locationLabel, nav, closeMe
   window.addEventListener('hashchange', restoreLocation);
   paginate();
   document.fonts?.ready.then(paginate);
-  new ResizeObserver(paginate).observe(main);
+  let pageWidth = main.clientWidth;
+  let pageHeight = main.clientHeight;
+  new ResizeObserver(() => {
+    const width = main.clientWidth;
+    const height = main.clientHeight;
+    if (width === pageWidth && height === pageHeight) return;
+
+    pageWidth = width;
+    pageHeight = height;
+    paginate();
+  }).observe(main);
 }

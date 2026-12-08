@@ -498,7 +498,10 @@
 }
 
 @media (max-width: 760px), (max-height: 510px) {
-  .book-ready .brand { display: inline-flex; align-items: center; min-height: 2.75rem; }
+  .book-ready .topbar-inner { flex-wrap: nowrap; }
+  .book-ready .brand { display: inline-flex; align-items: center; flex: 0 1 auto; min-width: 0; min-height: 2.75rem; }
+  .book-ready .brand-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .book-ready .topbar-actions { flex: none; }
   .brand-index { color: var(--rust); font: 700 .87rem var(--sans); }
 
   .book-index-cover {
