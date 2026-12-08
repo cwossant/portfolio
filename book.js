@@ -6,13 +6,14 @@ function createPortfolioBook({ main, previous, next, locationLabel, nav, closeMe
   const heroVisual = hero.querySelector('.hero-visual');
   const metrics = hero.querySelector('.hero-metrics');
   const introduction = { id: 'top', title: 'Introduction' };
+  const twoLeafChapters = new Set(['projects', 'profile', 'experience', 'education']);
 
   const chapters = navLinks.map((link) => {
     const section = main.querySelector(link.hash);
     const heading = section.querySelector('.section-heading');
     const content = heading.nextElementSibling;
     const items = section.id === 'profile'
-      ? [...content.querySelector('.profile-copy-stack').children, ...content.querySelector('.profile-visual').children]
+      ? [...content.querySelector('.profile-copy-stack').children, content.querySelector('.profile-visual')]
       : [...content.children, ...Array.from(section.children).slice(2)];
 
     return {
@@ -40,9 +41,9 @@ function createPortfolioBook({ main, previous, next, locationLabel, nav, closeMe
   probe.inert = true;
   main.replaceChildren(stage, probe);
 
-  function leaf(side) {
+  function leaf(side, chapter) {
     const element = document.createElement('div');
-    element.className = `book-leaf book-leaf-${side}`;
+    element.className = `book-leaf book-leaf-${side} book-leaf-${chapter.id}`;
     return element;
   }
 
@@ -50,8 +51,8 @@ function createPortfolioBook({ main, previous, next, locationLabel, nav, closeMe
     const spread = document.createElement('div');
     spread.className = 'book-spread';
     spread.classList.toggle('book-dense', Boolean(page.dense));
-    const left = leaf('left');
-    const right = leaf('right');
+    const left = leaf('left', page.chapter);
+    const right = leaf('right', page.chapter);
     const use = (element) => clone ? element.cloneNode(true) : element;
     const onePage = singlePage.matches;
     spread.append(left);
@@ -78,11 +79,23 @@ function createPortfolioBook({ main, previous, next, locationLabel, nav, closeMe
     left.append(heading);
     if (!page.items.length) return spread;
 
-    const list = document.createElement(page.chapter.list ? 'ol' : 'div');
-    list.className = `book-content book-content-${page.chapter.id}`;
-    if (page.chapter.list) list.start = page.start + 1;
-    list.append(...page.items.map(use));
-    (onePage ? left : right).append(list);
+    function appendItems(column, items, start) {
+      if (!items.length) return;
+
+      const list = document.createElement(page.chapter.list ? 'ol' : 'div');
+      list.className = `book-content book-content-${page.chapter.id}`;
+      if (page.chapter.list) list.start = start + 1;
+      list.append(...items.map(use));
+      column.append(list);
+    }
+
+    if (onePage) {
+      appendItems(left, page.items, page.start);
+    } else {
+      const split = page.split ?? 0;
+      appendItems(left, page.items.slice(0, split), page.start);
+      appendItems(right, page.items.slice(split), page.start + split);
+    }
     return spread;
   }
 
@@ -91,6 +104,22 @@ function createPortfolioBook({ main, previous, next, locationLabel, nav, closeMe
     spread.querySelectorAll('[id]').forEach((element) => element.removeAttribute('id'));
     probe.replaceChildren(spread);
     return [...spread.children].every((column) => column.scrollHeight <= column.clientHeight + 1);
+  }
+
+  function arrange(page) {
+    if (singlePage.matches || !twoLeafChapters.has(page.chapter.id)) return fits(page);
+
+    const preferred = page.chapter.id === 'profile'
+      ? Math.max(0, Math.min(page.items.length, 2 - page.start))
+      : Math.floor(page.items.length / 2);
+    const splits = Array.from({ length: page.items.length + 1 }, (_, index) => index);
+    splits.sort((a, b) => Math.abs(a - preferred) - Math.abs(b - preferred));
+
+    const split = splits.find((index) => fits({ ...page, split: index }));
+    if (split === undefined) return false;
+
+    page.split = split;
+    return true;
   }
 
   function paginate() {
@@ -109,12 +138,16 @@ function createPortfolioBook({ main, previous, next, locationLabel, nav, closeMe
 
       for (const item of chapter.items) {
         page.items.push(item);
-        if (page.items.length > 1 && !fits(page)) {
+        if (arrange(page)) continue;
+
+        if (page.items.length > 1) {
           page.items.pop();
           pages.push(page);
           page = { chapter, start: page.start + page.items.length, continued: true, items: [item] };
+          if (arrange(page)) continue;
         }
-        if (page.items.length === 1 && !fits(page)) page.dense = true;
+        page.dense = true;
+        arrange(page);
       }
       pages.push(page);
     }

@@ -217,3 +217,92 @@
   .book-cover-leaf .hero-metrics { margin-top: .4rem; padding-top: .4rem; }
   .book-leaf .book-continuation h2 { font-size: 1.4rem; }
 }
+
+.book-content .profile-visual {
+  display: grid;
+  gap: .65rem;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.book-content-projects { gap: .66rem; }
+.book-content-projects .showcase-card { gap: .28rem; padding-bottom: .45rem; }
+.book-content-projects .showcase-card h3 { font-size: clamp(1.25rem, 2.4vw, 1.75rem); }
+.book-content-projects .showcase-copy {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .24rem .75rem;
+}
+.book-content-projects .showcase-copy p { width: 100%; font-size: .9rem; line-height: 1.48; }
+.book-content-projects .showcase-actions .button-secondary { min-height: 1.65rem; padding-block: .08rem; }
+.book-content-projects .showcase-copy-cta { display: grid; }
+.book-content-projects .showcase-copy-cta .button { min-height: 2.25rem; }
+
+.book-content-experience, .book-content-education { gap: .58rem; }
+.book-content-experience .timeline-card, .book-content-education .education-card { padding: .53rem .68rem; }
+.book-content-experience .timeline-head { gap: .2rem .7rem; }
+.book-content-experience .timeline-role, .book-content-education .education-school { font-size: 1.18rem; }
+.book-content-experience .timeline-card p { margin-block: .28rem; font-size: .88rem; line-height: 1.45; }
+.book-content-experience .timeline-link { margin-top: .25rem; }
+.book-content-education .education-card { gap: .24rem; }
+.book-content-education .education-degree { font-size: .92rem; }
+.book-content-education .education-note { font-size: .86rem; line-height: 1.45; }
+
+@media (min-width: 761px) and (min-height: 511px) {
+  :is(.book-leaf-projects, .book-leaf-profile, .book-leaf-experience, .book-leaf-education) {
+    padding-block: clamp(.95rem, 2.8cqh, 1.75rem);
+    padding-inline: clamp(1.15rem, 3vw, 2.5rem);
+  }
+  .book-leaf-projects .section-heading, .book-leaf-profile .section-heading,
+  .book-leaf-experience .section-heading, .book-leaf-education .section-heading { margin-bottom: .95rem; }
+
+  .book-leaf-projects .section-heading h2, .book-leaf-profile .section-heading h2,
+  .book-leaf-experience .section-heading h2, .book-leaf-education .section-heading h2 {
+    font-size: clamp(1.95rem, 3.6vw, 3.45rem);
+  }
+
+  .book-leaf-projects .section-lead, .book-leaf-profile .section-lead,
+  .book-leaf-experience .section-lead, .book-leaf-education .section-lead {
+    margin-top: .45rem;
+    font-size: .93rem;
+    line-height: 1.48;
+  }
+
+  :is(.book-leaf-projects, .book-leaf-profile, .book-leaf-experience, .book-leaf-education) .book-continuation h2 {
+    font-size: clamp(1.6rem, 2.5vw, 2.15rem);
+  }
+  :is(.book-leaf-projects, .book-leaf-profile, .book-leaf-experience, .book-leaf-education) .book-continuation .section-lead {
+    display: none;
+  }
+}
+
+@media (min-width: 650px) and (max-height: 510px) {
+  .book-content-profile .profile-visual { gap: .4rem; }
+  .book-content-profile .profile-visual-notes { padding: .42rem .68rem; gap: .48rem; }
+  .book-content-profile .social-link { min-height: 2rem; }
+  .book-content-profile .social-link-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: .75rem;
+  }
+  .book-content-profile .social-link + .social-link {
+    border-top: 0;
+    border-left: 1px solid var(--faint-rule);
+    padding-left: .75rem;
+  }
+}
+
+@media (min-width: 761px) and (max-width: 1100px) and (min-height: 511px) {
+  :is(.book-leaf-projects, .book-leaf-profile, .book-leaf-experience) { padding-inline: 1.3rem; }
+  .book-leaf-profile .section-heading h2 { font-size: clamp(1.8rem, 3.1vw, 2.3rem); }
+  .book-content-profile .profile-card, .book-content-profile .profile-visual-notes { padding: .58rem .7rem; }
+  .book-content-profile .social-link { min-height: 2.45rem; }
+}
+
+@media (max-width: 760px) {
+  .book-leaf-projects .section-heading h2 { font-size: clamp(1.7rem, 6.5vw, 2.1rem); }
+  .book-leaf-projects .section-lead { margin-top: .4rem; font-size: .86rem; line-height: 1.42; }
+  .book-content-projects { gap: .48rem; }
+}
