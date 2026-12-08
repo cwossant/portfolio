@@ -320,7 +320,6 @@ main { padding-inline: var(--gutter); }
   text-decoration: underline;
 }
 .showcase-actions .button-secondary::after { content: "↗"; }
-.showcase-copy-cta { grid-column: 2; }
 
 .showcase-tags, .timeline-tags, .education-tags { display: flex; flex-wrap: wrap; gap: .35rem; }
 .showcase-tags span, .timeline-tags span, .education-tags span {
@@ -442,7 +441,6 @@ main { padding-inline: var(--gutter); }
   .portrait-frame { width: 100%; }
   .portrait-frame figcaption { padding-top: 0; }
   .profile-layout, .contact-layout, .showcase-card { grid-template-columns: 1fr; }
-  .showcase-copy-cta { grid-column: 1; }
   .skills-grid, .education-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
