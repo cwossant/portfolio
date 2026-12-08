@@ -6,11 +6,11 @@ My personal website for selected web and mobile projects, UI/UX work, experience
 
 ## Run locally
 
-Open [index.html](index.html) in your browser. The site uses plain HTML, CSS, and JavaScript with no build step. External fonts and animation libraries load from their CDNs.
+Open [index.html](index.html) in your browser. The site uses plain HTML, CSS, and JavaScript with no build step. The paper grain and portrait are local assets. Typeface files load from Google Fonts.
 
 | File | What to edit |
 | --- | --- |
 | [index.html](index.html) | Bio, project cards, experience, education, and contact details |
 | [styles.css](styles.css) | Layout, typography, and themes |
-| [app.js](app.js) | Theme switching, navigation, and page motion |
+| [app.js](app.js) | Theme switching, navigation, and the copy-email button |
 | [assets/](assets/) | Local images |

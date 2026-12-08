@@ -1,247 +1,118 @@
-document.addEventListener('DOMContentLoaded', () => {
-  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const isTouch = window.matchMedia('(hover: none)').matches;
+const root = document.documentElement;
+const themeToggle = document.querySelector('#themeToggle');
+const themeColor = document.querySelector('meta[name="theme-color"]');
 
-  /* --------------------------------------------------------
-     Theme toggle (persisted)
-     -------------------------------------------------------- */
-  const root = document.documentElement;
-  const themeToggle = document.getElementById('themeToggle');
-  const stored = localStorage.getItem('theme');
-  const systemPrefersLight = window.matchMedia('(prefers-color-scheme: light)').matches;
-  const initialTheme = stored || (systemPrefersLight ? 'light' : 'dark');
+function applyTheme(theme) {
+  root.dataset.theme = theme;
+  themeToggle.setAttribute('aria-pressed', String(theme === 'dark'));
+  themeColor.content = theme === 'dark' ? '#232821' : '#f5edde';
+}
 
-  const applyTheme = (theme) => {
-    root.setAttribute('data-theme', theme);
-    if (themeToggle) {
-      themeToggle.setAttribute('aria-pressed', String(theme === 'dark'));
-    }
-    const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', theme === 'dark' ? '#0d0b16' : '#f4f0ea');
-  };
+let savedTheme;
+try {
+  savedTheme = localStorage.getItem('portfolio-paper-theme');
+} catch {
+  // The theme can still be changed when storage is unavailable.
+}
+applyTheme(savedTheme === 'dark' ? 'dark' : 'light');
 
-  applyTheme(initialTheme);
-
-  if (themeToggle) {
-    themeToggle.addEventListener('click', () => {
-      const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-      applyTheme(next);
-      localStorage.setItem('theme', next);
-    });
+themeToggle.addEventListener('click', () => {
+  const theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+  applyTheme(theme);
+  try {
+    localStorage.setItem('portfolio-paper-theme', theme);
+  } catch {
+    // The current page keeps the selected theme.
   }
-
-  /* --------------------------------------------------------
-     Mobile navigation
-     -------------------------------------------------------- */
-  const navToggle = document.getElementById('navToggle');
-  const primaryNav = document.getElementById('primaryNav');
-  const navLinks = primaryNav ? Array.from(primaryNav.querySelectorAll('a')) : [];
-
-  const closeNav = () => {
-    if (!primaryNav || !navToggle) return;
-    primaryNav.classList.remove('is-open');
-    navToggle.setAttribute('aria-expanded', 'false');
-    navToggle.setAttribute('aria-label', 'Open menu');
-  };
-
-  if (navToggle && primaryNav) {
-    navToggle.addEventListener('click', () => {
-      const open = primaryNav.classList.toggle('is-open');
-      navToggle.setAttribute('aria-expanded', String(open));
-      navToggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
-    });
-
-    navLinks.forEach((link) => link.addEventListener('click', closeNav));
-
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') closeNav();
-    });
-  }
-
-  /* --------------------------------------------------------
-     Smooth scroll for in-page anchors
-     -------------------------------------------------------- */
-  document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
-    anchor.addEventListener('click', (e) => {
-      const id = anchor.getAttribute('href');
-      if (!id || id === '#') return;
-      const target = document.querySelector(id);
-      if (!target) return;
-      e.preventDefault();
-      if (window.lenis) {
-        window.lenis.scrollTo(target, { offset: -90 });
-      } else {
-        target.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth' });
-      }
-    });
-  });
-
-  /* --------------------------------------------------------
-     Scroll progress bar + back-to-top visibility
-     -------------------------------------------------------- */
-  const scrollBar = document.getElementById('scrollBar');
-  const backToTop = document.getElementById('backToTop');
-
-  const onScroll = () => {
-    const scrollTop = window.scrollY || document.documentElement.scrollTop;
-    const height = document.documentElement.scrollHeight - window.innerHeight;
-    const progress = height > 0 ? (scrollTop / height) * 100 : 0;
-    if (scrollBar) scrollBar.style.width = `${progress}%`;
-    if (backToTop) backToTop.classList.toggle('is-visible', scrollTop > 500);
-  };
-
-  onScroll();
-  window.addEventListener('scroll', onScroll, { passive: true });
-
-  if (backToTop) {
-    backToTop.addEventListener('click', () => {
-      if (window.lenis) {
-        window.lenis.scrollTo(0);
-      } else {
-        window.scrollTo({ top: 0, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
-      }
-    });
-  }
-
-  /* --------------------------------------------------------
-     Active section highlighting in nav
-     -------------------------------------------------------- */
-  const sections = ['hero', 'profile', 'skills', 'projects', 'experience', 'education', 'contact']
-    .map((id) => document.getElementById(id))
-    .filter(Boolean);
-
-  if (sections.length && navLinks.length) {
-    const navObserver = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (!entry.isIntersecting) return;
-          const id = entry.target.id;
-          navLinks.forEach((link) => {
-            link.classList.toggle('is-active', link.getAttribute('href') === `#${id}`);
-          });
-        });
-      },
-      { threshold: 0.4, rootMargin: '-20% 0px -40% 0px' }
-    );
-    sections.forEach((section) => navObserver.observe(section));
-  }
-
-  /* --------------------------------------------------------
-     Reveal-on-scroll animations
-     -------------------------------------------------------- */
-  const revealElements = document.querySelectorAll('.reveal, .reveal-card');
-
-  if (prefersReducedMotion) {
-    revealElements.forEach((el) => el.classList.add('is-visible'));
-  } else {
-    revealElements.forEach((element, index) => {
-      element.style.transitionDelay = `${Math.min(index * 70, 420)}ms`;
-    });
-
-    const revealObserver = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('is-visible');
-            revealObserver.unobserve(entry.target);
-          }
-        });
-      },
-      { threshold: 0.15, rootMargin: '0px 0px -8% 0px' }
-    );
-    revealElements.forEach((element) => revealObserver.observe(element));
-  }
-
-  /* --------------------------------------------------------
-     Typing effect on hero
-     -------------------------------------------------------- */
-  const typeTarget = document.getElementById('typeTarget');
-  if (typeTarget && !prefersReducedMotion) {
-    const words = ['clean products.', 'web apps.', 'mobile apps.', 'good experiences.'];
-    let wordIndex = 0;
-    let charIndex = words[0].length;
-    let deleting = false;
-
-    const tick = () => {
-      const current = words[wordIndex];
-      typeTarget.textContent = current.slice(0, charIndex);
-
-      if (!deleting && charIndex < current.length) {
-        charIndex += 1;
-      } else if (deleting && charIndex > 0) {
-        charIndex -= 1;
-      } else if (!deleting && charIndex === current.length) {
-        deleting = true;
-        return window.setTimeout(tick, 1600);
-      } else {
-        deleting = false;
-        wordIndex = (wordIndex + 1) % words.length;
-      }
-
-      window.setTimeout(tick, deleting ? 45 : 95);
-    };
-
-    window.setTimeout(tick, 1800);
-  }
-
-  /* --------------------------------------------------------
-     Smooth scrolling engine (Lenis) — skip on touch/reduced motion
-     -------------------------------------------------------- */
-  if (window.Lenis && !prefersReducedMotion && !isTouch) {
-    const lenis = new window.Lenis({
-      duration: 1.1,
-      smoothWheel: true,
-      wheelMultiplier: 0.9,
-    });
-    window.lenis = lenis;
-
-    lenis.on('scroll', onScroll);
-
-    const raf = (time) => {
-      lenis.raf(time);
-      requestAnimationFrame(raf);
-    };
-    requestAnimationFrame(raf);
-  }
-
-  /* --------------------------------------------------------
-     3D tilt on cards — skip on touch devices
-     -------------------------------------------------------- */
-  if (window.VanillaTilt && !prefersReducedMotion && !isTouch) {
-    VanillaTilt.init(document.querySelectorAll('[data-tilt]'), {
-      max: 8,
-      speed: 600,
-      glare: true,
-      'max-glare': 0.14,
-      scale: 1.015,
-    });
-  }
-
-  /* --------------------------------------------------------
-     Copy email to clipboard
-     -------------------------------------------------------- */
-  const emailButton = document.querySelector('[data-copy-email]');
-  // TODO: replace with your real email (must match the address shown in index.html)
-  const emailAddress = 'markdwayne.delacruz@example.com';
-
-  if (emailButton) {
-    const original = emailButton.textContent;
-    emailButton.addEventListener('click', async () => {
-      try {
-        await navigator.clipboard.writeText(emailAddress);
-        emailButton.textContent = 'Email copied!';
-      } catch {
-        window.location.href = `mailto:${emailAddress}`;
-      }
-      window.setTimeout(() => {
-        emailButton.textContent = original;
-      }, 1800);
-    });
-  }
-
-  /* --------------------------------------------------------
-     Footer year
-     -------------------------------------------------------- */
-  const yearEl = document.getElementById('year');
-  if (yearEl) yearEl.textContent = String(new Date().getFullYear());
 });
+
+const navToggle = document.querySelector('#navToggle');
+const primaryNav = document.querySelector('#primaryNav');
+const navLinks = [...primaryNav.querySelectorAll('a')];
+const sections = navLinks.map((link) => document.querySelector(link.hash));
+root.classList.add('has-js');
+
+function setMenu(open) {
+  primaryNav.classList.toggle('is-open', open);
+  navToggle.setAttribute('aria-expanded', String(open));
+  navToggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+}
+
+navToggle.addEventListener('click', () => setMenu(navToggle.getAttribute('aria-expanded') === 'false'));
+
+primaryNav.addEventListener('click', (event) => {
+  const link = event.target.closest('a');
+  if (!link || navToggle.getAttribute('aria-expanded') !== 'true') return;
+
+  const section = document.querySelector(link.hash);
+  section.focus({ preventScroll: true });
+  setMenu(false);
+});
+
+document.addEventListener('keydown', (event) => {
+  if (event.key !== 'Escape' || navToggle.getAttribute('aria-expanded') !== 'true') return;
+
+  setMenu(false);
+  navToggle.focus();
+});
+
+const backToTop = document.querySelector('#backToTop');
+const topbar = document.querySelector('.topbar');
+let scrollUpdatePending = false;
+
+function updateScrollState() {
+  scrollUpdatePending = false;
+  backToTop.classList.toggle('is-visible', window.scrollY > 650);
+
+  const readingLine = topbar.offsetHeight + window.innerHeight * 0.22;
+  const activeSection = sections.findLast((section) => section.getBoundingClientRect().top <= readingLine);
+
+  for (const link of navLinks) {
+    if (link.hash === `#${activeSection?.id}`) {
+      link.setAttribute('aria-current', 'location');
+    } else {
+      link.removeAttribute('aria-current');
+    }
+  }
+}
+
+function scheduleScrollUpdate() {
+  if (scrollUpdatePending) return;
+
+  scrollUpdatePending = true;
+  window.requestAnimationFrame(updateScrollState);
+}
+
+window.addEventListener('scroll', scheduleScrollUpdate, { passive: true });
+window.addEventListener('resize', scheduleScrollUpdate);
+updateScrollState();
+
+backToTop.addEventListener('click', () => {
+  topbar.querySelector('.brand').focus({ preventScroll: true });
+  window.scrollTo({ top: 0 });
+});
+
+const emailButton = document.querySelector('[data-copy-email]');
+const emailLink = document.querySelector('.contact-email a');
+const copyStatus = document.querySelector('#copyStatus');
+emailButton.hidden = !navigator.clipboard;
+let resetCopyLabel;
+
+emailButton.addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText(emailLink.href.slice('mailto:'.length));
+    emailButton.textContent = 'Email copied!';
+    copyStatus.textContent = 'Email address copied to the clipboard.';
+  } catch {
+    emailButton.textContent = 'Copy email address';
+    copyStatus.textContent = 'Could not copy. Use the email link above.';
+  }
+
+  window.clearTimeout(resetCopyLabel);
+  resetCopyLabel = window.setTimeout(() => {
+    emailButton.textContent = 'Copy email address';
+    copyStatus.textContent = '';
+  }, 2000);
+});
+
+document.querySelector('#year').textContent = new Date().getFullYear();

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -8,7 +8,7 @@
       content="Mark Dwayne Dela Cruz — Full Stack Developer and UI/UX Designer based in Manila. Portfolio showcasing web and mobile projects, technical stack, and design work."
     />
     <meta name="author" content="Mark Dwayne Dela Cruz" />
-    <meta name="theme-color" content="#0d0b16" />
+    <meta name="theme-color" content="#f5edde" />
 
     <!-- Open Graph -->
     <meta property="og:title" content="Mark Dwayne Dela Cruz — Full Stack Developer & UI/UX Designer" />
@@ -20,26 +20,19 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,650;1,9..144,500&amp;display=swap"
       rel="stylesheet"
     />
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
-    <!-- Scroll progress indicator -->
-    <div class="scroll-progress" aria-hidden="true"><span id="scrollBar"></span></div>
-
-    <!-- Animated aurora background -->
-    <div class="aurora" aria-hidden="true">
-      <span class="aurora-blob aurora-blob-1"></span>
-      <span class="aurora-blob aurora-blob-2"></span>
-      <span class="aurora-blob aurora-blob-3"></span>
-    </div>
+    <a class="skip-link" href="#main">Skip to content</a>
 
     <!-- Navigation -->
     <header class="topbar" id="top">
       <div class="topbar-inner">
         <a class="brand" href="#top" aria-label="Mark Dwayne Dela Cruz — home">
+          <span class="brand-mark" aria-hidden="true">MD</span>
           <span class="brand-text">
             <strong>Mark Dwayne</strong>
             <small>Dela Cruz</small>
@@ -47,9 +40,9 @@
         </a>
 
         <nav class="topnav" id="primaryNav" aria-label="Primary">
+          <a href="#projects">Projects</a>
           <a href="#profile">Profile</a>
           <a href="#skills">Skills</a>
-          <a href="#projects">Projects</a>
           <a href="#experience">Experience</a>
           <a href="#education">Education</a>
           <a href="#contact">Contact</a>
@@ -60,8 +53,8 @@
             class="theme-toggle"
             id="themeToggle"
             type="button"
-            aria-label="Toggle color theme"
-            aria-pressed="true"
+            aria-label="Dark theme"
+            aria-pressed="false"
           >
             <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true">
               <circle cx="12" cy="12" r="4.2" fill="currentColor" />
@@ -89,21 +82,14 @@
     </header>
 
     <div class="page-shell">
-      <main>
+      <main id="main" tabindex="-1">
         <!-- Hero -->
-        <section class="hero section reveal" id="hero">
+        <section class="hero section" id="hero">
           <div class="hero-copy">
-            <span class="hero-status">
-              <span class="status-dot"></span>
-              Available for freelance and collaboration
-            </span>
+            <p class="eyebrow hero-location">Portfolio <span aria-hidden="true">/</span> Manila, PH</p>
 
-            <p class="eyebrow">Full Stack Developer · UI/UX Designer · Manila, PH</p>
-
-            <h1>
-              Hi, I'm <span class="grad-text">Mark Dwayne</span><br />
-              I build <span class="type-target" id="typeTarget">clean products</span>
-            </h1>
+            <h1>Mark Dwayne<br /><em>Dela Cruz<span>.</span></em></h1>
+            <p class="hero-role">Full Stack Developer <span aria-hidden="true">·</span> UI/UX Designer</p>
 
             <p class="hero-bio">
               I design and develop polished web and mobile applications, pairing solid
@@ -112,9 +98,14 @@
             </p>
 
             <div class="hero-actions">
-              <a class="button button-primary" href="#projects">View my work</a>
+              <a class="button button-primary" href="#projects">View my work <span aria-hidden="true">↘</span></a>
               <a class="button button-secondary" href="#contact">Get in touch</a>
             </div>
+
+            <span class="hero-status">
+              <span class="status-dot" aria-hidden="true"></span>
+              Available for freelance and collaboration
+            </span>
 
             <div class="hero-metrics">
               <div class="metric-card">
@@ -132,10 +123,11 @@
             </div>
           </div>
 
-          <div class="hero-visual reveal-card" data-tilt data-tilt-max="10" data-tilt-speed="600">
-            <div class="portrait-frame">
-              <img src="assets/images/profile.jpeg" alt="Portrait of Mark Dwayne Dela Cruz" class="portrait" />
-            </div>
+          <div class="hero-visual">
+            <figure class="portrait-frame">
+              <img src="assets/images/profile.jpeg" alt="Portrait of Mark Dwayne Dela Cruz" class="portrait" width="1200" height="1200" fetchpriority="high" />
+              <figcaption>Manila, Philippines</figcaption>
+            </figure>
             <div class="portrait-badge">
               <span class="badge-label">Currently</span>
               <strong>Building with Flutter &amp; Firebase</strong>
@@ -144,8 +136,140 @@
           </div>
         </section>
 
+        <!-- Projects -->
+        <section class="showcase section section-large" id="projects" tabindex="-1">
+          <div class="section-heading">
+            <p class="eyebrow">Selected work</p>
+            <h2>Projects I've built.</h2>
+            <p class="section-lead">
+              A mix of live products and repositories spanning web systems, mobile apps, and
+              community platforms. Each card links to the live site or source code.
+            </p>
+          </div>
+
+          <div class="showcase-grid">
+            <article class="showcase-card showcase-card-featured">
+              <div class="showcase-media showcase-media-app">
+                <span class="showcase-kicker">Featured · Live website</span>
+                <h3>Portfolio Website</h3>
+              </div>
+              <div class="showcase-copy">
+                <p>
+                  This very site — a personal portfolio built to present projects, stack, and
+                  contact details in a single-page format inspired by printed paper and editorial layouts.
+                </p>
+                <div class="showcase-tags" aria-label="Tech stack">
+                  <span>HTML</span>
+                  <span>CSS</span>
+                  <span>JavaScript</span>
+                </div>
+                <div class="showcase-actions">
+                  <a class="button button-secondary showcase-button" href="https://portfolio-zeta-ten-0cvjbt50ld.vercel.app" target="_blank" rel="noreferrer">View live</a>
+                </div>
+              </div>
+            </article>
+
+            <article class="showcase-card">
+              <div class="showcase-media showcase-media-mobile">
+                <span class="showcase-kicker">Mobile · Flutter</span>
+                <h3>Todoink</h3>
+              </div>
+              <div class="showcase-copy">
+                <p>
+                  A mobile to-do app focused on clarity, smooth navigation flow, and polished
+                  interaction patterns for everyday task management.
+                </p>
+                <div class="showcase-tags" aria-label="Tech stack">
+                  <span>Flutter</span>
+                  <span>Dart</span>
+                  <span>Firebase</span>
+                </div>
+                <div class="showcase-actions">
+                  <a class="button button-secondary showcase-button" href="https://github.com/cwossant/Todoink-App" target="_blank" rel="noreferrer">View repository</a>
+                </div>
+              </div>
+            </article>
+
+            <article class="showcase-card">
+              <div class="showcase-media showcase-media-dashboard">
+                <span class="showcase-kicker">Web · Event management</span>
+                <h3>Eventy</h3>
+              </div>
+              <div class="showcase-copy">
+                <p>
+                  A PHP-based web application for publishing and managing events, organizing data,
+                  controls, and metrics with a focus on readability and quick scanning.
+                </p>
+                <div class="showcase-tags" aria-label="Tech stack">
+                  <span>PHP</span>
+                  <span>SQL</span>
+                  <span>HTML</span>
+                </div>
+                <div class="showcase-actions">
+                  <a class="button button-secondary showcase-button" href="https://github.com/cwossant/Eventy" target="_blank" rel="noreferrer">View repository</a>
+                </div>
+              </div>
+            </article>
+
+            <article class="showcase-card">
+              <div class="showcase-media showcase-media-app">
+                <span class="showcase-kicker">Full stack · Java</span>
+                <h3>Cephra Queue System</h3>
+              </div>
+              <div class="showcase-copy">
+                <p>
+                  A full-stack EV charging queue management system designed to optimize station
+                  operations, reduce wait times, and improve customer flow using priority queues
+                  and real-time event-driven sync.
+                </p>
+                <div class="showcase-tags" aria-label="Tech stack">
+                  <span>Java</span>
+                  <span>PHP</span>
+                  <span>MySQL</span>
+                </div>
+                <div class="showcase-actions">
+                  <a class="button button-secondary showcase-button" href="https://github.com/usherkielvin/cephra-queue-system" target="_blank" rel="noreferrer">View repository</a>
+                </div>
+              </div>
+            </article>
+
+            <article class="showcase-card">
+              <div class="showcase-media showcase-media-mobile">
+                <span class="showcase-kicker">Web · Community platform</span>
+                <h3>Ambag Plus</h3>
+              </div>
+              <div class="showcase-copy">
+                <p>
+                  A community-driven platform that connects people in need with those willing to
+                  help, supporting the UN Sustainable Development Goals through a friendly,
+                  seamless experience.
+                </p>
+                <div class="showcase-tags" aria-label="Tech stack">
+                  <span>React</span>
+                  <span>Firebase</span>
+                  <span>UI/UX</span>
+                </div>
+                <div class="showcase-actions">
+                  <a class="button button-secondary showcase-button" href="https://ambag-plus.vercel.app/landing_page" target="_blank" rel="noreferrer">View live</a>
+                </div>
+              </div>
+            </article>
+
+            <article class="showcase-card showcase-card-cta">
+              <div class="showcase-copy showcase-copy-cta">
+                <span class="showcase-kicker">More on GitHub</span>
+                <h3>Want to see more?</h3>
+                <p>Explore the rest of my repositories and experiments over on GitHub.</p>
+                <div class="showcase-actions">
+                  <a class="button button-primary showcase-button" href="https://github.com/cwossant" target="_blank" rel="noreferrer">Visit GitHub</a>
+                </div>
+              </div>
+            </article>
+          </div>
+        </section>
+
         <!-- Profile -->
-        <section class="profile section section-large reveal" id="profile">
+        <section class="profile section section-large" id="profile" tabindex="-1">
           <div class="section-heading">
             <p class="eyebrow">About me</p>
             <h2>A developer who thinks like a designer.</h2>
@@ -159,7 +283,7 @@
 
           <div class="profile-layout">
             <div class="profile-copy-stack">
-              <div class="profile-card reveal-card">
+              <div class="profile-card">
                 <span class="highlight-label">Bio</span>
                 <p>
                   My work spans PHP and Java web systems, Flutter mobile apps, and React front
@@ -169,7 +293,7 @@
                 </p>
               </div>
 
-              <div class="profile-card reveal-card">
+              <div class="profile-card">
                 <span class="highlight-label">What I do</span>
                 <ul class="profile-list">
                   <li>Full stack web development (PHP, Java, SQL)</li>
@@ -180,7 +304,7 @@
               </div>
             </div>
 
-            <aside class="profile-visual reveal-card">
+            <aside class="profile-visual">
               <div class="profile-visual-notes" aria-label="Profile details">
                 <div>
                   <span class="note-label">Core stack</span>
@@ -200,7 +324,7 @@
                 </div>
               </div>
 
-              <div class="profile-card profile-contact-card reveal-card">
+              <div class="profile-card profile-contact-card">
                 <span class="highlight-label">Find me online</span>
                 <div class="social-link-grid" aria-label="Professional links">
                   <a class="social-link" href="https://www.linkedin.com/in/markdwaynedelacruz/" target="_blank" rel="noreferrer">
@@ -247,7 +371,7 @@
         </section>
 
         <!-- Skills -->
-        <section class="skills section section-large reveal" id="skills">
+        <section class="skills section section-large" id="skills" tabindex="-1">
           <div class="section-heading">
             <p class="eyebrow">Toolbox</p>
             <h2>My technical stack.</h2>
@@ -258,7 +382,7 @@
           </div>
 
           <div class="skills-grid">
-            <article class="skill-card tilt-card reveal-card" data-tilt data-tilt-max="10" data-tilt-speed="550">
+            <article class="skill-card">
               <span class="skill-icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24" role="img" aria-label="HTML logo">
                   <path d="M3 2h18l-1.6 18L12 22l-7.4-2L3 2Z" fill="currentColor" opacity="0.2"/>
@@ -269,7 +393,7 @@
               <strong>HTML</strong>
               <p>Structure, hierarchy, and accessible foundations.</p>
             </article>
-            <article class="skill-card tilt-card reveal-card" data-tilt data-tilt-max="10" data-tilt-speed="550">
+            <article class="skill-card">
               <span class="skill-icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24" role="img" aria-label="CSS logo">
                   <path d="M3 2h18l-1.6 18L12 22l-7.4-2L3 2Z" fill="currentColor" opacity="0.2"/>
@@ -280,7 +404,7 @@
               <strong>CSS</strong>
               <p>Layout rhythm, spacing, and visual systems.</p>
             </article>
-            <article class="skill-card tilt-card reveal-card" data-tilt data-tilt-max="10" data-tilt-speed="550">
+            <article class="skill-card">
               <span class="skill-icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24" role="img" aria-label="JavaScript logo">
                   <rect x="3" y="3" width="18" height="18" rx="4" fill="currentColor"/>
@@ -290,7 +414,7 @@
               <strong>JavaScript</strong>
               <p>Interaction logic, motion, and polished behavior.</p>
             </article>
-            <article class="skill-card tilt-card reveal-card" data-tilt data-tilt-max="10" data-tilt-speed="550">
+            <article class="skill-card">
               <span class="skill-icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24" role="img" aria-label="React logo">
                   <circle cx="12" cy="12" r="2" fill="currentColor"/>
@@ -304,7 +428,7 @@
               <strong>React</strong>
               <p>Component-driven front ends and interface engineering.</p>
             </article>
-            <article class="skill-card tilt-card reveal-card" data-tilt data-tilt-max="10" data-tilt-speed="550">
+            <article class="skill-card">
               <span class="skill-icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24" role="img" aria-label="Flutter logo">
                   <path d="M4 12.5 11 5.5h4.5L9.5 11.5 15.5 17H11l-3.5-3.5H4Z" fill="currentColor"/>
@@ -314,7 +438,7 @@
               <strong>Flutter</strong>
               <p>Cross-platform mobile UI and polished components.</p>
             </article>
-            <article class="skill-card tilt-card reveal-card" data-tilt data-tilt-max="10" data-tilt-speed="550">
+            <article class="skill-card">
               <span class="skill-icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24" role="img" aria-label="Firebase logo">
                   <path d="M6 19.5 9.3 2.8 14 8.9 18 6l-2.5 5 2.5 8.5L12 22 6 19.5Z" fill="currentColor"/>
@@ -324,7 +448,7 @@
               <strong>Firebase</strong>
               <p>Backend services, auth, and real-time data sync.</p>
             </article>
-            <article class="skill-card tilt-card reveal-card" data-tilt data-tilt-max="10" data-tilt-speed="550">
+            <article class="skill-card">
               <span class="skill-icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24" role="img" aria-label="PHP logo">
                   <ellipse cx="12" cy="12" rx="10" ry="6" fill="currentColor" opacity="0.18"/>
@@ -334,7 +458,7 @@
               <strong>PHP</strong>
               <p>Server-side web applications and data flow.</p>
             </article>
-            <article class="skill-card tilt-card reveal-card" data-tilt data-tilt-max="10" data-tilt-speed="550">
+            <article class="skill-card">
               <span class="skill-icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24" role="img" aria-label="Java logo">
                   <path d="M8.5 16.5c0 1.6 1.6 2.8 3.5 2.8s3.5-1.2 3.5-2.8-1.6-2.8-3.5-2.8-3.5-1.2-3.5-2.8c0-1.4 1.1-2.3 2.7-2.6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
@@ -344,7 +468,7 @@
               <strong>Java</strong>
               <p>Application foundations and structured problem solving.</p>
             </article>
-            <article class="skill-card tilt-card reveal-card" data-tilt data-tilt-max="10" data-tilt-speed="550">
+            <article class="skill-card">
               <span class="skill-icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24" role="img" aria-label="SQL database logo">
                   <ellipse cx="12" cy="5.5" rx="7" ry="2.7" fill="currentColor"/>
@@ -358,141 +482,8 @@
           </div>
         </section>
 
-        <!-- Projects -->
-        <section class="showcase section section-large reveal" id="projects">
-          <div class="section-heading">
-            <p class="eyebrow">Selected work</p>
-            <h2>Projects I've built.</h2>
-            <p class="section-lead">
-              A mix of live products and repositories spanning web systems, mobile apps, and
-              community platforms. Each card links to the live site or source code.
-            </p>
-          </div>
-
-          <div class="showcase-grid">
-            <article class="showcase-card showcase-card-featured reveal-card" data-tilt data-tilt-max="6" data-tilt-speed="550">
-              <div class="showcase-media showcase-media-app">
-                <span class="showcase-kicker">Featured · Live website</span>
-                <strong>Portfolio Website</strong>
-              </div>
-              <div class="showcase-copy">
-                <p>
-                  This very site — a personal portfolio built to present projects, stack, and
-                  contact details in a clean single-page format with smooth motion and a premium
-                  feel.
-                </p>
-                <div class="showcase-tags" aria-label="Tech stack">
-                  <span>HTML</span>
-                  <span>CSS</span>
-                  <span>JavaScript</span>
-                </div>
-                <div class="showcase-actions">
-                  <a class="button button-secondary showcase-button" href="https://portfolio-zeta-ten-0cvjbt50ld.vercel.app" target="_blank" rel="noreferrer">View live</a>
-                </div>
-              </div>
-            </article>
-
-            <article class="showcase-card reveal-card" data-tilt data-tilt-max="6" data-tilt-speed="550">
-              <div class="showcase-media showcase-media-mobile">
-                <span class="showcase-kicker">Mobile · Flutter</span>
-                <strong>Todoink</strong>
-              </div>
-              <div class="showcase-copy">
-                <p>
-                  A mobile to-do app focused on clarity, smooth navigation flow, and polished
-                  interaction patterns for everyday task management.
-                </p>
-                <div class="showcase-tags" aria-label="Tech stack">
-                  <span>Flutter</span>
-                  <span>Dart</span>
-                  <span>Firebase</span>
-                </div>
-                <div class="showcase-actions">
-                  <a class="button button-secondary showcase-button" href="https://github.com/cwossant/Todoink-App" target="_blank" rel="noreferrer">View repository</a>
-                </div>
-              </div>
-            </article>
-
-            <article class="showcase-card reveal-card" data-tilt data-tilt-max="6" data-tilt-speed="550">
-              <div class="showcase-media showcase-media-dashboard">
-                <span class="showcase-kicker">Web · Event management</span>
-                <strong>Eventy</strong>
-              </div>
-              <div class="showcase-copy">
-                <p>
-                  A PHP-based web application for publishing and managing events, organizing data,
-                  controls, and metrics with a focus on readability and quick scanning.
-                </p>
-                <div class="showcase-tags" aria-label="Tech stack">
-                  <span>PHP</span>
-                  <span>SQL</span>
-                  <span>HTML</span>
-                </div>
-                <div class="showcase-actions">
-                  <a class="button button-secondary showcase-button" href="https://github.com/cwossant/Eventy" target="_blank" rel="noreferrer">View repository</a>
-                </div>
-              </div>
-            </article>
-
-            <article class="showcase-card reveal-card" data-tilt data-tilt-max="6" data-tilt-speed="550">
-              <div class="showcase-media showcase-media-app">
-                <span class="showcase-kicker">Full stack · Java</span>
-                <strong>Cephra Queue System</strong>
-              </div>
-              <div class="showcase-copy">
-                <p>
-                  A full-stack EV charging queue management system designed to optimize station
-                  operations, reduce wait times, and improve customer flow using priority queues
-                  and real-time event-driven sync.
-                </p>
-                <div class="showcase-tags" aria-label="Tech stack">
-                  <span>Java</span>
-                  <span>PHP</span>
-                  <span>MySQL</span>
-                </div>
-                <div class="showcase-actions">
-                  <a class="button button-secondary showcase-button" href="https://github.com/usherkielvin/cephra-queue-system" target="_blank" rel="noreferrer">View repository</a>
-                </div>
-              </div>
-            </article>
-
-            <article class="showcase-card reveal-card" data-tilt data-tilt-max="6" data-tilt-speed="550">
-              <div class="showcase-media showcase-media-mobile">
-                <span class="showcase-kicker">Web · Community platform</span>
-                <strong>Ambag Plus</strong>
-              </div>
-              <div class="showcase-copy">
-                <p>
-                  A community-driven platform that connects people in need with those willing to
-                  help, supporting the UN Sustainable Development Goals through a friendly,
-                  seamless experience.
-                </p>
-                <div class="showcase-tags" aria-label="Tech stack">
-                  <span>React</span>
-                  <span>Firebase</span>
-                  <span>UI/UX</span>
-                </div>
-                <div class="showcase-actions">
-                  <a class="button button-secondary showcase-button" href="https://ambag-plus.vercel.app/landing_page" target="_blank" rel="noreferrer">View live</a>
-                </div>
-              </div>
-            </article>
-
-            <article class="showcase-card showcase-card-cta reveal-card">
-              <div class="showcase-copy showcase-copy-cta">
-                <span class="showcase-kicker">More on GitHub</span>
-                <strong>Want to see more?</strong>
-                <p>Explore the rest of my repositories and experiments over on GitHub.</p>
-                <div class="showcase-actions">
-                  <a class="button button-primary showcase-button" href="https://github.com/cwossant" target="_blank" rel="noreferrer">Visit GitHub</a>
-                </div>
-              </div>
-            </article>
-          </div>
-        </section>
-
         <!-- Experience -->
-        <section class="experience section section-large reveal" id="experience">
+        <section class="experience section section-large" id="experience" tabindex="-1">
           <div class="section-heading">
             <p class="eyebrow">Career</p>
             <h2>Experience.</h2>
@@ -503,7 +494,7 @@
           </div>
 
           <ol class="timeline">
-            <li class="timeline-item reveal-card">
+            <li class="timeline-item">
               <div class="timeline-marker" aria-hidden="true"></div>
               <div class="timeline-card">
                 <div class="timeline-head">
@@ -524,7 +515,7 @@
               </div>
             </li>
 
-            <li class="timeline-item reveal-card">
+            <li class="timeline-item">
               <div class="timeline-marker" aria-hidden="true"></div>
               <div class="timeline-card">
                 <div class="timeline-head">
@@ -549,7 +540,7 @@
               </div>
             </li>
 
-            <li class="timeline-item reveal-card">
+            <li class="timeline-item">
               <div class="timeline-marker" aria-hidden="true"></div>
               <div class="timeline-card">
                 <div class="timeline-head">
@@ -574,7 +565,7 @@
               </div>
             </li>
 
-            <li class="timeline-item reveal-card">
+            <li class="timeline-item">
               <div class="timeline-marker" aria-hidden="true"></div>
               <div class="timeline-card">
                 <div class="timeline-head">
@@ -602,7 +593,7 @@
               </div>
             </li>
 
-            <li class="timeline-item reveal-card">
+            <li class="timeline-item">
               <div class="timeline-marker" aria-hidden="true"></div>
               <div class="timeline-card">
                 <div class="timeline-head">
@@ -626,7 +617,7 @@
               </div>
             </li>
 
-            <li class="timeline-item reveal-card">
+            <li class="timeline-item">
               <div class="timeline-marker" aria-hidden="true"></div>
               <div class="timeline-card">
                 <div class="timeline-head">
@@ -653,7 +644,7 @@
         </section>
 
         <!-- Education -->
-        <section class="education section section-large reveal" id="education">
+        <section class="education section section-large" id="education" tabindex="-1">
           <div class="section-heading">
             <p class="eyebrow">Background</p>
             <h2>Education.</h2>
@@ -664,7 +655,7 @@
           </div>
 
           <div class="education-grid">
-            <article class="education-card education-card-current reveal-card">
+            <article class="education-card education-card-current">
               <span class="education-badge">Currently studying</span>
               <strong class="education-school">National University (PH)</strong>
               <p class="education-degree">Bachelor of Science in Information Technology</p>
@@ -678,13 +669,13 @@
               </div>
             </article>
 
-            <article class="education-card reveal-card">
+            <article class="education-card">
               <strong class="education-school">National University – MOA</strong>
               <p class="education-degree">Bachelor of Science in Information Technology</p>
               <span class="education-date">2025 · 2nd Year, 1st Term</span>
             </article>
 
-            <article class="education-card reveal-card">
+            <article class="education-card">
               <strong class="education-school">Systems Plus Computer College</strong>
               <p class="education-degree">Bachelor of Science in Information Technology</p>
               <span class="education-date">2024 · 1st Year</span>
@@ -698,7 +689,7 @@
               </div>
             </article>
 
-            <article class="education-card reveal-card">
+            <article class="education-card">
               <strong class="education-school">Arellano University</strong>
               <p class="education-degree">ICT — Information Technology (Senior High School)</p>
               <span class="education-date">2023 – 2024 · Grade 11 &amp; 12</span>
@@ -711,13 +702,13 @@
               </div>
             </article>
 
-            <article class="education-card reveal-card">
+            <article class="education-card">
               <strong class="education-school">Longos National High School</strong>
               <p class="education-degree">Junior High School</p>
               <span class="education-date">2019 – 2023 · Grade 7 – 10</span>
             </article>
 
-            <article class="education-card reveal-card">
+            <article class="education-card">
               <strong class="education-school">Ninoy Aquino Elementary School</strong>
               <p class="education-degree">Primary Education</p>
               <span class="education-date">2013 – 2019 · Grade 1 – 6</span>
@@ -726,7 +717,7 @@
         </section>
 
         <!-- Contact -->
-        <section class="contact section section-large reveal" id="contact">
+        <section class="contact section section-large" id="contact" tabindex="-1">
           <div class="section-heading">
             <p class="eyebrow">Get in touch</p>
             <h2>Let's build something.</h2>
@@ -737,17 +728,17 @@
           </div>
 
           <div class="contact-layout">
-            <div class="contact-card contact-primary reveal-card">
+            <div class="contact-card contact-primary">
               <span class="highlight-label">Email</span>
-              <!-- TODO: replace with your real email address (also update app.js) -->
-              <p class="contact-email">markdwayne68@gmail.com</p>
-              <button class="button button-primary contact-button" type="button" data-copy-email>
+              <p class="contact-email"><a href="mailto:markdwayne68@gmail.com">markdwayne68@gmail.com</a></p>
+              <button class="button button-primary contact-button" type="button" data-copy-email hidden>
                 Copy email address
               </button>
+              <span class="sr-only" id="copyStatus" role="status"></span>
               <p class="contact-note">Based in Manila, Philippines · Open to remote work</p>
             </div>
 
-            <div class="contact-card reveal-card">
+            <div class="contact-card">
               <span class="highlight-label">Elsewhere</span>
               <div class="contact-link-list">
                 <a class="contact-link-item" href="https://www.linkedin.com/in/markdwaynedelacruz/" target="_blank" rel="noreferrer">
@@ -780,8 +771,6 @@
       </svg>
     </button>
 
-    <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.19/dist/lenis.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/vanilla-tilt@1.8.1/dist/vanilla-tilt.min.js"></script>
     <script src="app.js"></script>
   </body>
 </html>
