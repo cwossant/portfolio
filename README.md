@@ -2,7 +2,7 @@
 
 My personal website for selected web and mobile projects, UI/UX work, experience, and ways to get in touch.
 
-[View the portfolio](https://portfolio-zeta-ten-0cvjbt50ld.vercel.app/)
+[View the portfolio](https://cwossant.vercel.app/)
 
 ## Read the portfolio
 
