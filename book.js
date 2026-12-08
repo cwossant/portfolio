@@ -6,7 +6,7 @@ function createPortfolioBook({ main, previous, next, locationLabel, nav, closeMe
   const heroVisual = hero.querySelector('.hero-visual');
   const metrics = hero.querySelector('.hero-metrics');
   const introduction = { id: 'top', title: 'Introduction' };
-  const twoLeafChapters = new Set(['projects', 'profile', 'experience', 'education']);
+  const twoLeafChapters = new Set(['projects', 'experience']);
 
   const chapters = navLinks.map((link) => {
     const section = main.querySelector(link.hash);
@@ -109,9 +109,7 @@ function createPortfolioBook({ main, previous, next, locationLabel, nav, closeMe
   function arrange(page) {
     if (singlePage.matches || !twoLeafChapters.has(page.chapter.id)) return fits(page);
 
-    const preferred = page.chapter.id === 'profile'
-      ? Math.max(0, Math.min(page.items.length, 2 - page.start))
-      : Math.floor(page.items.length / 2);
+    const preferred = Math.floor(page.items.length / 2);
     const splits = Array.from({ length: page.items.length + 1 }, (_, index) => index);
     splits.sort((a, b) => Math.abs(a - preferred) - Math.abs(b - preferred));
 
