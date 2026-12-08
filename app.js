@@ -5,7 +5,7 @@ const themeColor = document.querySelector('meta[name="theme-color"]');
 function applyTheme(theme) {
   root.dataset.theme = theme;
   themeToggle.setAttribute('aria-pressed', String(theme === 'dark'));
-  themeColor.content = theme === 'dark' ? '#232821' : '#f5edde';
+  themeColor.content = theme === 'dark' ? '#29231d' : '#ede1c6';
 }
 
 let savedTheme;

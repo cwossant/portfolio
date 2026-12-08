@@ -6,7 +6,7 @@ My personal website for selected web and mobile projects, UI/UX work, experience
 
 ## Run locally
 
-Open [index.html](index.html) in your browser. The site uses plain HTML, CSS, and JavaScript with no build step. The paper grain and portrait are local assets. Typeface files load from Google Fonts.
+Open [index.html](index.html) in your browser. The site uses plain HTML, CSS, and JavaScript with no build step. The book spread uses local paper textures and an engraved portrait based on the original photograph. Typeface files load from Google Fonts.
 
 | File | What to edit |
 | --- | --- |
