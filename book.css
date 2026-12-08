@@ -354,3 +354,49 @@
   .book-content-education .education-note { font-size: .82rem; line-height: 1.36; }
   .book-content-education .education-tags span { padding-block: .12rem; }
 }
+
+.book-turn-shadow {
+  position: absolute;
+  z-index: 1;
+  inset: 0 0 0 50%;
+  background: linear-gradient(90deg, #25180e48, #25180e0c 58%, transparent);
+  opacity: 0;
+  will-change: opacity;
+}
+
+.book-turn-backward .book-turn-shadow {
+  inset: 0 50% 0 0;
+  background: linear-gradient(270deg, #25180e48, #25180e0c 58%, transparent);
+}
+
+.book-turn-sheet { will-change: transform; }
+.book-turn-still { will-change: opacity; }
+
+@media (min-width: 761px) and (min-height: 511px) {
+  .book-leaf-right .book-content-profile:has(> .profile-card + .profile-card + .profile-visual) {
+    min-height: 100%;
+    gap: .75rem;
+  }
+
+  .book-leaf-right .book-content-profile:has(> .profile-card + .profile-card + .profile-visual) .profile-visual { gap: .75rem; }
+  .book-leaf-right .book-content-profile:has(> .profile-card + .profile-card + .profile-visual) .profile-card,
+  .book-leaf-right .book-content-profile:has(> .profile-card + .profile-card + .profile-visual) .profile-visual-notes {
+    align-content: center;
+  }
+}
+
+@media (min-width: 1000px) and (min-height: 511px) {
+  .book-leaf-right .book-content-projects {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+    column-gap: .95rem;
+  }
+
+  .book-leaf-right .showcase-card { align-content: start; }
+  .book-leaf-right .showcase-card h3 { font-size: clamp(1.08rem, 1.7vw, 1.4rem); }
+  .book-leaf-right .showcase-kicker { font-size: .65rem; }
+}
+
+@media (max-width: 760px), (max-height: 510px) {
+  .book-turn .book-turn-shadow { inset: 0; }
+}

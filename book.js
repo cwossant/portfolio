@@ -6,7 +6,6 @@ function createPortfolioBook({ main, previous, next, locationLabel, nav, closeMe
   const heroVisual = hero.querySelector('.hero-visual');
   const metrics = hero.querySelector('.hero-metrics');
   const introduction = { id: 'top', title: 'Introduction' };
-  const twoLeafChapters = new Set(['projects', 'experience']);
 
   const chapters = navLinks.map((link) => {
     const section = main.querySelector(link.hash);
@@ -30,6 +29,7 @@ function createPortfolioBook({ main, previous, next, locationLabel, nav, closeMe
   let pages = [];
   let current = 0;
   let animation = null;
+  let pendingNavigation = null;
   let touchStart = null;
 
   root.classList.add('book-ready');
@@ -107,11 +107,9 @@ function createPortfolioBook({ main, previous, next, locationLabel, nav, closeMe
   }
 
   function arrange(page) {
-    if (singlePage.matches || !twoLeafChapters.has(page.chapter.id)) return fits(page);
+    if (singlePage.matches || page.chapter.id !== 'experience') return fits(page);
 
-    // Leave more space around the Projects heading when the right page can take an extra entry.
-    const rightPageExtra = page.chapter.id === 'projects' ? 1 : 0;
-    const preferred = Math.floor((page.items.length - rightPageExtra) / 2);
+    const preferred = Math.floor(page.items.length / 2);
     const splits = Array.from({ length: page.items.length + 1 }, (_, index) => index);
     splits.sort((a, b) => Math.abs(a - preferred) - Math.abs(b - preferred));
 
@@ -196,6 +194,7 @@ function createPortfolioBook({ main, previous, next, locationLabel, nav, closeMe
   }
 
   function stopTurn() {
+    pendingNavigation = null;
     animation?.cancel();
     animation = null;
     stage.querySelector('.book-turn')?.remove();
@@ -222,33 +221,50 @@ function createPortfolioBook({ main, previous, next, locationLabel, nav, closeMe
       return copy;
     }
 
+    const stationaryPage = !onePage || !forward ? face(outgoing, onePage ? 'left' : other, 'book-turn-still') : null;
+    if (stationaryPage) layer.append(stationaryPage);
+
     if (onePage) {
-      if (!forward) layer.append(face(outgoing, 'left', 'book-turn-still'));
       sheet.append(face(forward ? outgoing : incoming, 'left', 'book-turn-front'));
     } else {
-      layer.append(face(outgoing, other, 'book-turn-still'));
       sheet.append(face(outgoing, turning, 'book-turn-front'), face(incoming, other, 'book-turn-back'));
     }
 
-    layer.append(sheet);
+    const shadow = document.createElement('div');
+    shadow.className = 'book-turn-shadow';
+    layer.append(shadow, sheet);
     stage.append(layer);
 
     const rotation = onePage
       ? forward ? ['0deg', '-94deg'] : ['-94deg', '0deg']
       : ['0deg', forward ? '-180deg' : '180deg'];
+    const duration = onePage ? 540 : 790;
     const turn = sheet.animate(rotation.map((value) => ({ transform: `rotateY(${value})` })), {
-      duration: onePage ? 460 : 760,
-      easing: 'cubic-bezier(.35,.06,.3,1)',
-      fill: 'forwards',
+      duration,
+      easing: 'cubic-bezier(.4, 0, .25, 1)',
+      fill: 'both',
     });
+    shadow.animate([{ opacity: 0 }, { opacity: 1, offset: .36 }, { opacity: 0 }], { duration, fill: 'both' });
+    stationaryPage?.animate([{ opacity: 1 }, { opacity: 1, offset: .66 }, { opacity: 0 }], { duration, fill: 'both' });
+
     animation = turn;
     turn.onfinish = () => {
       layer.remove();
-      if (animation === turn) animation = null;
+      if (animation !== turn) return;
+
+      animation = null;
+      const pending = pendingNavigation;
+      pendingNavigation = null;
+      if (pending) go(pending.index, pending.options);
     };
   }
 
   function go(index, { hash = pageHash(index), updateHistory = true, focus = false } = {}) {
+    if (animation && !reducedMotion.matches) {
+      pendingNavigation = { index, options: { hash, updateHistory, focus } };
+      return;
+    }
+
     const old = current;
     stopTurn();
     current = index;
@@ -266,7 +282,7 @@ function createPortfolioBook({ main, previous, next, locationLabel, nav, closeMe
   }
 
   function turn(direction) {
-    const index = current + direction;
+    const index = (pendingNavigation?.index ?? current) + direction;
     if (index >= 0 && index < pages.length) go(index);
   }
 
@@ -317,6 +333,7 @@ function createPortfolioBook({ main, previous, next, locationLabel, nav, closeMe
 
   function restoreLocation() {
     const index = findLocation();
+    if (index === current) pendingNavigation = null;
     if (index >= 0 && index !== current) go(index, { hash: window.location.hash, updateHistory: false });
   }
 
