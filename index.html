@@ -37,6 +37,7 @@
         <div class="topbar-inner">
           <a class="brand" href="#top" aria-label="Mark Dwayne Dela Cruz — home">
             <span class="brand-text">Mark Dwayne Dela Cruz</span>
+            <span class="brand-index" hidden><span aria-hidden="true">←</span> Chapter index</span>
           </a>
 
           <nav class="topnav" id="primaryNav" aria-label="Primary">
@@ -756,6 +757,19 @@
         <button class="book-button" type="button" id="nextPage">Next <span aria-hidden="true">→</span></button>
       </nav>
     </div>
+
+    <template id="chapterIndex">
+      <nav class="chapter-index" aria-label="Portfolio chapters">
+        <a class="button button-primary chapter-index-feature" href="#projects">View projects <span aria-hidden="true">↗</span></a>
+        <a class="button button-secondary" href="#profile">About</a>
+        <a class="button button-secondary" href="#experience">Experience</a>
+        <a class="button button-secondary" href="#contact">Contact</a>
+        <div class="chapter-index-secondary">
+          <a href="#skills">Technical stack</a>
+          <a href="#education">Education</a>
+        </div>
+      </nav>
+    </template>
 
     <script src="book.js"></script>
     <script src="app.js"></script>

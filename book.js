@@ -1,6 +1,10 @@
 function createPortfolioBook({ main, previous, next, locationLabel, nav, closeMenu }) {
   const root = document.documentElement;
   const navLinks = [...nav.querySelectorAll('a')];
+  const brand = document.querySelector('.brand');
+  const brandText = brand.querySelector('.brand-text');
+  const brandIndex = brand.querySelector('.brand-index');
+  const chapterIndex = document.querySelector('#chapterIndex');
   const hero = main.querySelector('#hero');
   const heroCopy = hero.querySelector('.hero-copy');
   const heroVisual = hero.querySelector('.hero-visual');
@@ -26,7 +30,6 @@ function createPortfolioBook({ main, previous, next, locationLabel, nav, closeMe
 
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const singlePage = matchMedia('(max-width: 760px), (max-height: 510px)');
-  const pocketViewport = matchMedia('(max-width: 760px) and (orientation: portrait)');
   let pages = [];
   let current = 0;
   let animation = null;
@@ -60,21 +63,18 @@ function createPortfolioBook({ main, previous, next, locationLabel, nav, closeMe
     if (!onePage) spread.append(right);
 
     if (page.chapter === introduction) {
+      const copy = use(heroCopy);
+      copy.querySelector('.hero-metrics')?.remove();
       left.classList.add('book-cover-leaf');
-      right.classList.add('book-cover-leaf');
-      if (page.start === 0) {
-        const copy = use(heroCopy);
-        copy.querySelector('.hero-metrics')?.remove();
-        left.append(copy);
-        if (!onePage || page.pocketCover) copy.append(use(metrics));
-        if (page.pocketCover) {
-          left.classList.add('book-pocket-cover');
-          left.append(use(heroVisual));
-        } else if (!onePage) {
-          right.append(use(heroVisual));
-        }
+      left.append(copy);
+
+      if (onePage) {
+        left.classList.add('book-index-cover');
+        left.append(use(heroVisual), chapterIndex.content.cloneNode(true));
       } else {
-        left.append(use(heroVisual), use(metrics));
+        copy.append(use(metrics));
+        right.classList.add('book-cover-leaf');
+        right.append(use(heroVisual));
       }
       return spread;
     }
@@ -129,10 +129,7 @@ function createPortfolioBook({ main, previous, next, locationLabel, nav, closeMe
     const last = pages[current];
     const lastHash = last && pageHash(current);
     stopTurn();
-    const cover = { chapter: introduction, start: 0, items: [] };
-    cover.pocketCover = pocketViewport.matches && fits({ ...cover, pocketCover: true });
-    pages = [cover];
-    if (singlePage.matches && !cover.pocketCover) pages.push({ chapter: introduction, start: 1, items: [] });
+    pages = [{ chapter: introduction, start: 0, items: [] }];
 
     for (const chapter of chapters) {
       let page = { chapter, start: 0, continued: false, items: [] };
@@ -190,10 +187,21 @@ function createPortfolioBook({ main, previous, next, locationLabel, nav, closeMe
   function render() {
     const page = pages[current];
     stage.replaceChildren(createSpread(page));
-    previous.setAttribute('aria-disabled', String(current === 0));
-    next.setAttribute('aria-disabled', String(current === pages.length - 1));
-    locationLabel.textContent = `${page.chapter.title} · ${current + 1} / ${pages.length}`;
-    locationLabel.style.setProperty('--book-progress', `${((current + 1) / pages.length) * 100}%`);
+    const mobile = singlePage.matches;
+    const indexOpen = mobile && page.chapter === introduction;
+    const chapterStart = mobile ? pages.findIndex((entry) => entry.chapter === page.chapter) : 0;
+    const chapterEnd = mobile ? pages.findLastIndex((entry) => entry.chapter === page.chapter) : pages.length - 1;
+    const chapterPage = current - chapterStart + 1;
+    const chapterLength = chapterEnd - chapterStart + 1;
+
+    root.classList.toggle('book-on-index', indexOpen);
+    brandIndex.hidden = !mobile || indexOpen;
+    brandText.hidden = !brandIndex.hidden;
+    brand.setAttribute('aria-label', brandIndex.hidden ? 'Mark Dwayne Dela Cruz — home' : 'Back to chapter index');
+    previous.setAttribute('aria-disabled', String(current === chapterStart));
+    next.setAttribute('aria-disabled', String(current === chapterEnd));
+    locationLabel.textContent = indexOpen ? 'Chapter index' : `${page.chapter.title} · ${chapterPage} / ${chapterLength}`;
+    locationLabel.style.setProperty('--book-progress', `${(chapterPage / chapterLength) * 100}%`);
 
     for (const link of navLinks) {
       if (link.hash === `#${page.chapter.id}`) link.setAttribute('aria-current', 'location');
@@ -290,8 +298,12 @@ function createPortfolioBook({ main, previous, next, locationLabel, nav, closeMe
   }
 
   function turn(direction) {
-    const index = (pendingNavigation?.index ?? current) + direction;
-    if (index >= 0 && index < pages.length) go(index);
+    const from = pendingNavigation?.index ?? current;
+    const index = from + direction;
+    if (!pages[index]) return;
+    if (singlePage.matches && pages[index].chapter !== pages[from].chapter) return;
+
+    go(index);
   }
 
   previous.addEventListener('click', () => turn(-1));
