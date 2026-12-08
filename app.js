@@ -38,6 +38,13 @@ function setMenu(open) {
 
 navToggle.addEventListener('click', () => setMenu(navToggle.getAttribute('aria-expanded') === 'false'));
 
+document.addEventListener('click', (event) => {
+  if (navToggle.getAttribute('aria-expanded') === 'true' &&
+      !navToggle.contains(event.target) && !primaryNav.contains(event.target)) {
+    setMenu(false);
+  }
+});
+
 document.addEventListener('keydown', (event) => {
   if (event.key !== 'Escape' || navToggle.getAttribute('aria-expanded') !== 'true') return;
 
