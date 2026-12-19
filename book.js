@@ -125,7 +125,25 @@ function createPortfolioBook({ main, previous, next, locationLabel, nav, closeMe
     return true;
   }
 
+  function compactExperience() {
+    const chapter = chapters.find(item => item.id === 'experience');
+    for (const item of chapter.items) {
+      const card = item.querySelector('.timeline-card');
+      const existing = card.querySelector('details');
+      if (!singlePage.matches) {
+        if (existing) existing.replaceWith(...Array.from(existing.children).slice(1));
+      } else if (!existing) {
+        const details = document.createElement('details');
+        const summary = document.createElement('summary');
+        summary.textContent = 'Details';
+        details.append(summary, ...Array.from(card.children).slice(1));
+        card.append(details);
+      }
+    }
+  }
+
   function paginate() {
+    compactExperience();
     const last = pages[current];
     const lastHash = last && pageHash(current);
     stopTurn();
@@ -161,6 +179,7 @@ function createPortfolioBook({ main, previous, next, locationLabel, nav, closeMe
     current = point >= 0 ? point : Math.max(firstInChapter, 0);
     probe.replaceChildren();
     render();
+    if (last) stage.firstElementChild.classList.add("settled");
     if (lastHash === window.location.hash && lastHash !== pageHash(current)) {
       history.replaceState(null, '', pageHash(current));
     }
@@ -198,9 +217,9 @@ function createPortfolioBook({ main, previous, next, locationLabel, nav, closeMe
     brandIndex.hidden = !mobile || indexOpen;
     brandText.hidden = !brandIndex.hidden;
     brand.setAttribute('aria-label', brandIndex.hidden ? 'Mark Dwayne Dela Cruz — home' : 'Back to chapter index');
-    previous.setAttribute('aria-disabled', String(current === chapterStart));
-    next.setAttribute('aria-disabled', String(current === chapterEnd));
-    locationLabel.textContent = indexOpen ? 'Chapter index' : `${page.chapter.title} · ${chapterPage} / ${chapterLength}`;
+    previous.setAttribute('aria-disabled', String(current === 0));
+    next.setAttribute('aria-disabled', String(current === pages.length - 1));
+    locationLabel.textContent = indexOpen ? 'Swipe left to read  ←' : `${page.chapter.title} · ${chapterPage} / ${chapterLength}`;
     locationLabel.style.setProperty('--book-progress', `${(chapterPage / chapterLength) * 100}%`);
 
     for (const link of navLinks) {
@@ -210,6 +229,8 @@ function createPortfolioBook({ main, previous, next, locationLabel, nav, closeMe
   }
 
   function stopTurn() {
+    touchStart = null;
+    stage.querySelector(".drag-preview")?.remove();
     pendingNavigation = null;
     animation?.cancel();
     animation = null;
@@ -301,7 +322,7 @@ function createPortfolioBook({ main, previous, next, locationLabel, nav, closeMe
     const from = pendingNavigation?.index ?? current;
     const index = from + direction;
     if (!pages[index]) return;
-    if (singlePage.matches && pages[index].chapter !== pages[from].chapter) return;
+
 
     go(index);
   }
@@ -328,7 +349,7 @@ function createPortfolioBook({ main, previous, next, locationLabel, nav, closeMe
   });
 
   document.addEventListener('keydown', (event) => {
-    if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey ||
+    if (document.querySelector('dialog[open]') || event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey ||
         event.target.closest?.('input, textarea, select, [contenteditable="true"]')) return;
 
     if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
@@ -337,19 +358,78 @@ function createPortfolioBook({ main, previous, next, locationLabel, nav, closeMe
     }
   });
 
+  // Only commit history and move the real content once the gesture settles.
   stage.addEventListener('pointerdown', (event) => {
-    if (event.pointerType !== 'touch' || !event.isPrimary || event.target.closest('a, button')) return;
-    touchStart = { id: event.pointerId, x: event.clientX, y: event.clientY };
+    if (animation || touchStart || event.pointerType !== 'touch' || !event.isPrimary ||
+        event.target.closest('a, button, summary')) return;
+    touchStart = { id: event.pointerId, x: event.clientX, y: event.clientY, time: event.timeStamp };
   });
-  stage.addEventListener('pointercancel', () => { touchStart = null; });
-  stage.addEventListener('pointerup', (event) => {
-    if (touchStart?.id !== event.pointerId) return;
 
-    const x = event.clientX - touchStart.x;
-    const y = event.clientY - touchStart.y;
-    touchStart = null;
-    if (Math.abs(x) > 48 && Math.abs(x) > Math.abs(y) * 1.4) turn(x < 0 ? 1 : -1);
+  stage.addEventListener('pointermove', (event) => {
+    const drag = touchStart;
+    if (drag?.id !== event.pointerId || reducedMotion.matches || !singlePage.matches) return;
+    const dx = event.clientX - drag.x;
+    if (!drag.layer) {
+      if (Math.abs(dx) < 9 || Math.abs(dx) < Math.abs(event.clientY - drag.y) * 1.4) return;
+      drag.direction = dx < 0 ? 1 : -1;
+      const target = pages[current + drag.direction];
+      if (!target) return;
+      stage.setPointerCapture(event.pointerId);
+      const forward = drag.direction > 0;
+      const layer = document.createElement('div');
+      layer.className = 'book-turn drag-preview';
+      layer.inert = true;
+      const preview = createSpread(target, true);
+      const sheet = forward ? stage.firstElementChild.cloneNode(true) : preview;
+      if (forward) layer.append(preview);
+      layer.append(sheet);
+      layer.querySelectorAll('[id]').forEach(node => node.removeAttribute('id'));
+      stage.append(layer);
+      drag.layer = layer;
+      drag.sheet = sheet;
+    }
+    drag.progress = Math.max(0, Math.min(1, -dx * drag.direction / stage.clientWidth));
+    const visible = drag.direction > 0 ? 1 - drag.progress : drag.progress;
+    drag.sheet.style.transform = `rotateY(-${Math.acos(visible)}rad)`;
+    drag.sheet.style.setProperty('--fold', Math.sin(Math.PI * visible));
   });
+
+  function release(event) {
+    const drag = touchStart;
+    if (drag?.id !== event.pointerId) return;
+    touchStart = null;
+    const dx = drag.x - event.clientX;
+    const distance = Math.abs(dx);
+    const commit = event.type === 'pointerup' && distance > Math.abs(event.clientY - drag.y) * 1.4 &&
+      (distance > Math.min(80, stage.clientWidth * .2) ||
+       (distance > 30 && distance / Math.max(1, event.timeStamp - drag.time) > .4));
+    if (!drag.layer) {
+      if (commit) turn(Math.sign(dx));
+      return;
+    }
+    const finish = commit && Math.sign(dx) === drag.direction;
+    const end = finish === (drag.direction > 0) ? -92 : 0;
+    const settle = drag.sheet.animate([
+      { transform: drag.sheet.style.transform }, { transform: `rotateY(${end}deg)` },
+    ], { duration: reducedMotion.matches ? 0 : 230, easing: 'cubic-bezier(.2,.75,.24,1)', fill: 'both' });
+    animation = settle;
+    settle.onfinish = () => {
+      if (animation !== settle) return;
+      animation = null;
+      drag.layer.remove();
+      const pending = pendingNavigation;
+      pendingNavigation = null;
+      if (pending) go(pending.index, pending.options);
+      else if (finish) {
+        current += drag.direction;
+        render();
+        stage.firstElementChild.classList.add("settled");
+        history.pushState(null, '', pageHash(current));
+      }
+    };
+  }
+  stage.addEventListener('pointercancel', release);
+  stage.addEventListener('pointerup', release);
 
   function restoreLocation() {
     const index = findLocation();

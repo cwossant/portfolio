@@ -6,7 +6,7 @@ My personal website for selected web and mobile projects, UI/UX work, experience
 
 ## Read the portfolio
 
-Desktop opens as a two-page book. On phones, choose a section from the chapter index, use **Previous**, **Next**, or swipe within that chapter, and tap **Chapter index** to return. Pages reflow for the available screen space, and flips respect reduced-motion preferences.
+Desktop opens as a two-page book. On phones, choose a section from the chapter index, use **Previous**, **Next**, or swipe across pages and chapters, and tap **Chapter index** to return. Pages reflow for the available screen space, and flips respect reduced-motion preferences.
 
 ## Run locally
 

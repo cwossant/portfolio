@@ -18,7 +18,11 @@ applyTheme(savedTheme === 'dark' ? 'dark' : 'light');
 
 themeToggle.addEventListener('click', () => {
   const theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
-  applyTheme(theme);
+  if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const rect = themeToggle.getBoundingClientRect();
+    root.style.setProperty('--origin', `${rect.x + rect.width / 2}px ${rect.y + rect.height / 2}px`);
+    document.startViewTransition(() => applyTheme(theme));
+  } else applyTheme(theme);
   try {
     localStorage.setItem('portfolio-paper-theme', theme);
   } catch {
@@ -87,3 +91,25 @@ createPortfolioBook({
   nav: primaryNav,
   closeMenu: () => setMenu(false),
 });
+
+function openCover() {
+  if (location.hash || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  try {
+    if (sessionStorage.getItem('cover-opened')) return;
+    sessionStorage.setItem('cover-opened', 'yes');
+  } catch { return; }
+  const cover = document.createElement('button');
+  cover.className = 'opening-cover';
+  cover.setAttribute('aria-label', 'Skip book opening');
+  cover.innerHTML = '<span>✦<br>MDDC<br><small>Portfolio · Manila</small></span>';
+  document.querySelector('.book-stage').append(cover);
+  function dismiss() {
+    cover.remove();
+    document.removeEventListener('keydown', dismiss);
+  }
+  document.addEventListener('keydown', dismiss);
+  cover.addEventListener('click', dismiss);
+  cover.addEventListener('animationend', dismiss);
+  setTimeout(dismiss, 1600);
+}
+document.fonts.ready.then(openCover);
